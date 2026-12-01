@@ -11,7 +11,7 @@ type FaqType = {
 function FAQ() {
   const [searchQuery, setSearchQuery] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
-  const [openIndex, setOpenIndex] = useState<number | null>(null);
+  const [openIndex, setOpenIndex] = useState<number | null>(0);
   const faqRef = React.useRef<HTMLDivElement>(null);
   const itemsPerPage = 5;
 
@@ -113,7 +113,7 @@ function FAQ() {
     return Faqs.filter(
       (faq) =>
         faq.question.toLowerCase().includes(query) ||
-        faq.answer.toLowerCase().includes(query)
+        faq.answer.toLowerCase().includes(query),
     );
   }, [searchQuery]);
 
@@ -125,13 +125,13 @@ function FAQ() {
   const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setSearchQuery(e.target.value);
     setCurrentPage(1);
-    setOpenIndex(null);
+    setOpenIndex(0);
   };
 
   const goToNextPage = () => {
     if (currentPage < totalPages) {
       setCurrentPage(currentPage + 1);
-      setOpenIndex(null);
+      setOpenIndex(0);
       scrollToFaqTop();
     }
   };
@@ -139,7 +139,7 @@ function FAQ() {
   const goToPreviousPage = () => {
     if (currentPage > 1) {
       setCurrentPage(currentPage - 1);
-      setOpenIndex(null);
+      setOpenIndex(0);
       scrollToFaqTop();
     }
   };
@@ -165,17 +165,17 @@ function FAQ() {
           looking for, feel free to reach out to our support team for
           assistance.
         </p>
-        
-        <div className="w-full max-w-xl flex items-center relative mt-6 mx-auto justify-center">
+
+        <div className="relative mx-auto mt-6 w-full max-w-md">
           <input
             type="text"
             placeholder="Ask your question..."
             value={searchQuery}
             onChange={handleSearchChange}
-            className="mt-6 w-full max-w-md pl-12 pr-4 py-3 lg:py-4 border border-gray-300 rounded-full focus:outline-none focus:ring-2 focus:ring-primary transition-all"
+            className="w-full rounded-md border border-gray-300 py-3 pl-4 pr-11 transition-all focus:outline-none focus:ring-2 focus:ring-primary lg:py-4"
           />
           <Search
-            className="text-gray-400 -translate-x-10 transform translate-y-2.5"
+            className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-gray-400"
             size={20}
           />
         </div>
@@ -231,7 +231,11 @@ function FAQ() {
               No FAQs found matching your search.
             </p>
             <button
-              onClick={() => setSearchQuery("")}
+              onClick={() => {
+                setSearchQuery("");
+                setCurrentPage(1);
+                setOpenIndex(0);
+              }}
               className="mt-4 text-primary hover:underline">
               Clear search
             </button>
@@ -244,7 +248,7 @@ function FAQ() {
             <button
               onClick={goToPreviousPage}
               disabled={currentPage === 1}
-              className={`flex items-center md:gap-2 py-1 px-2 md:px-6 md:py-3 rounded-full font-semibold transition-all ${
+              className={`flex items-center md:gap-2 py-1 px-2 md:px-6 md:py-3 rounded-md font-semibold transition-all ${
                 currentPage === 1
                   ? "bg-gray-200 text-gray-400 cursor-not-allowed"
                   : "bg-primary text-white hover:bg-primary/90 hover:shadow-lg transform hover:scale-105"
@@ -260,7 +264,7 @@ function FAQ() {
                     key={page}
                     onClick={() => {
                       setCurrentPage(page);
-                      setOpenIndex(null);
+                      setOpenIndex(0);
                       scrollToFaqTop();
                     }}
                     className={`md:w-10 md:h-10 w-7 h-7 rounded-full font-semibold transition-all ${
@@ -270,14 +274,14 @@ function FAQ() {
                     }`}>
                     {page}
                   </button>
-                )
+                ),
               )}
             </div>
 
             <button
               onClick={goToNextPage}
               disabled={currentPage === totalPages}
-              className={`flex items-center md:gap-2 px-2 md:px-6 py-1 md:py-3 rounded-full font-semibold transition-all ${
+              className={`flex items-center md:gap-2 px-2 md:px-6 py-1 md:py-3 rounded-md font-semibold transition-all ${
                 currentPage === totalPages
                   ? "bg-gray-200 text-gray-400 cursor-not-allowed"
                   : "bg-primary text-white hover:bg-primary/90 hover:shadow-lg transform hover:scale-105"

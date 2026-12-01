@@ -43,12 +43,7 @@ export default function JoinCommunity() {
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center mb-16">
           <div className="order-1 lg:order-2 space-y-8">
             <div className="space-y-4">
-              {/* <div className="inline-block">
-                <span className="bg-green-100 text-primary px-4 py-2 rounded-full text-sm font-semibold">
-                  🌍 Africa&apos;s Largest Network
-                </span>
-              </div> */}
-              <h2 className="text-4xl md:text-5xl lg:text-6xl font-bold bg-linear-to-r from-primary via-green-600 to-green-500 bg-clip-text text-transparent leading-tight">
+              <h2 className="text-4xl md:text-5xl lg:text-6xl font-bold text-primary bg-clip-text leading-tight">
                 Join the largest community of Extension Professionals
               </h2>
               <p className="text-lg md:text-xl text-gray-600 leading-relaxed">
@@ -78,7 +73,7 @@ export default function JoinCommunity() {
                     <div
                       className={`w-12 h-12 rounded-xl flex items-center justify-center mb-3 transition-all duration-300 ${
                         hoveredFeature === i
-                          ? "bg-linear-to-br from-primary to-green-500"
+                          ? "bg-primary"
                           : "bg-gray-100"
                       }`}>
                       <Icon
@@ -99,7 +94,7 @@ export default function JoinCommunity() {
             <div className="flex flex-col sm:flex-row gap-4 pt-4">
               <a
                 href="/register"
-                className="group relative inline-flex items-center justify-center px-8 py-4 bg-linear-to-r from-primary to-green-600 text-white rounded-xs text-lg font-semibold shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-105 overflow-hidden">
+                className="group relative inline-flex items-center justify-center px-8 py-4 bg-primary text-white rounded-xs text-lg font-semibold shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-105 overflow-hidden">
                 <span className="relative z-10 flex items-center gap-2">
                   Join Community
                   <ArrowRight className="w-5 h-5 transition-transform group-hover:translate-x-1" />
@@ -112,30 +107,6 @@ export default function JoinCommunity() {
                 Learn More
               </a>
             </div>
-
-            {/* <div className="flex sm:flex-row flex-col gap-3 items-center sm:gap-6 pt-4 border-t border-gray-200">
-              <div className="flex -space-x-3">
-                {["/IMG_1.jpg", "/IMG_2.jpg", "/IMG_3.jpg", "/IMG_4.jpg"].map(
-                  (image, index) => (
-                    <Image
-                      key={image}
-                      src={image}
-                      alt={`Community member ${index + 1}`}
-                      width={40}
-                      height={40}
-                      className="w-10 h-10 rounded-full object-cover border-2 border-white"
-                    />
-                  ),
-                )}
-                <div className="w-10 h-10 rounded-full bg-gray-200 border-2 border-white flex items-center justify-center text-xs font-bold text-gray-600">
-                  +1K
-                </div>
-              </div>
-              <p className="text-sm text-gray-600">
-                <span className="font-bold text-gray-900">1,000+ </span>
-                professionals joined this month
-              </p>
-            </div> */}
           </div>
         </div>
       </div>

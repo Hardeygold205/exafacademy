@@ -12,7 +12,7 @@ function VerifyEmail() {
   const email = searchParams.get("email");
 
   return (
-    <div className="min-h-[80vh] flex items-center justify-center px-4">
+    <div className="min-h-screen flex items-center justify-center px-4">
       <div className="max-w-md w-full text-center space-y-8 p-8 rounded-2xl border border-stone-100 shadow-xl shadow-stone-200/50">
         <div className="flex justify-center">
           <div className="relative">

@@ -9,7 +9,7 @@ import {
   Briefcase,
   Sprout,
   Users,
-  ArrowRight,
+  ArrowUpRight,
 } from "lucide-react";
 
 const stages = [
@@ -19,12 +19,12 @@ const stages = [
     title: "Undergraduate Students",
     subtitle: "Planting the Seeds",
     description:
-      "Unsure about your career path in agricultural business? We provide the foundational knowledge to kickstart your journey while you study.",
+      "Unsure about your career path in agricultural business? Build foundational knowledge to kickstart your journey while you study.",
     image: "/IMG_1.jpg",
     link: "/under-graduate",
     icon: Sprout,
     tags: ["Mentorship", "Internships"],
-    stemHeight: "h-20 md:h-24",
+    stemHeight: "md:h-16",
   },
   {
     id: 2,
@@ -32,12 +32,12 @@ const stages = [
     title: "Recent Graduates",
     subtitle: "Cultivating Growth",
     description:
-      "Bridge the gap between academic theory and practical industry requirements with our intensive bootcamps.",
+      "Bridge the gap between academic theory and practical industry requirements with our intensive, hands-on bootcamps.",
     image: "/IMG_9533.jpg",
     link: "/recent-graduate",
     icon: GraduationCap,
     tags: ["Job Placement", "Skill Building"],
-    stemHeight: "h-32 md:h-40",
+    stemHeight: "md:h-32",
   },
   {
     id: 3,
@@ -45,12 +45,12 @@ const stages = [
     title: "Agribusiness Professionals",
     subtitle: "Harvesting Success",
     description:
-      "Already in the field? Sharpen your management skills and expand your network to scale your operations.",
+      "Already in the field? Sharpen your management capabilities and expand your network to scale commercial operations.",
     image: "/FIRMEX_IMG1.jpg",
     link: "/agribusiness",
     icon: Briefcase,
     tags: ["Networking", "Advanced Certs"],
-    stemHeight: "h-44 md:h-56",
+    stemHeight: "md:h-48",
   },
   {
     id: 4,
@@ -58,16 +58,16 @@ const stages = [
     title: "Shaping The Future",
     subtitle: "Ecosystem Impact",
     description:
-      "Join the network. We're building the largest community of reliable Extension Agents across the continent.",
+      "Join the network building the largest community of reliable, tech-enabled Extension Agents across the continent.",
     image: "/IMG_8382.jpg",
     link: "/ecosystem",
     icon: Users,
     tags: ["Community", "Impact"],
-    stemHeight: "h-56 md:h-72",
+    stemHeight: "md:h-64",
   },
 ];
 
-function Stem({
+function GrowthStageCard({
   data,
   index,
   scrollYProgress,
@@ -76,76 +76,91 @@ function Stem({
   index: number;
   scrollYProgress: ReturnType<typeof useScroll>["scrollYProgress"];
 }) {
-  const start = index * 0.22;
-  const end = start + 0.22;
+  const start = index * 0.16;
+  const end = start + 0.35;
   const rawGrowth = useTransform(scrollYProgress, [start, end], [0, 1], {
     clamp: true,
   });
   const growth = useSpring(rawGrowth, {
-    stiffness: 60,
-    damping: 20,
+    stiffness: 80,
+    damping: 22,
     restDelta: 0.001,
   });
   const Icon = data.icon;
 
   return (
-    <div className="flex flex-col items-center shrink-0 w-[220px] md:w-auto">
-      <motion.div
-        initial={{ opacity: 0, y: 24 }}
+    <div className="flex flex-col items-center">
+      <motion.article
+        initial={{ opacity: 0, y: 28 }}
         whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, margin: "-80px" }}
-        transition={{ duration: 0.5, delay: index * 0.05 }}
-        className="bg-white rounded-2xl shadow-xl hover:shadow-2xl transition-shadow duration-300 overflow-hidden border border-black/5 w-full mb-3">
-        <div className="relative h-28 overflow-hidden">
+        viewport={{ once: true, margin: "-60px" }}
+        transition={{ duration: 0.55, delay: index * 0.08 }}
+        className="group relative flex w-full flex-col overflow-hidden rounded-2xl border border-[#132A1D]/10 bg-white shadow-sm transition-all duration-300 hover:-translate-y-1.5 hover:shadow-xl">
+        {/* Image Header */}
+        <div className="relative h-40 w-full overflow-hidden">
           <Image
             src={data.image}
             alt={data.title}
             fill
-            className="object-cover"
+            sizes="(max-width: 768px) 100vw, 25vw"
+            className="object-cover transition-transform duration-500 group-hover:scale-105"
           />
-          <div className="absolute inset-0 bg-linear-to-t from-black/70 to-transparent" />
-          <span className="absolute top-2 left-3 text-[10px] font-bold tracking-widest text-white/70">
-            STAGE {data.stage}
-          </span>
-        </div>
-        <div className="p-4">
-          <span className="text-[10px] font-bold uppercase tracking-wider text-white">
+          <div className="absolute inset-0 bg-linear-to-t from-[#132A1D]/85 via-[#132A1D]/25 to-transparent" />
+
+          <div className="absolute top-3 left-3 right-3 flex items-center justify-between">
+            <span className="rounded-full bg-white/90 px-2.5 py-0.5 text-[11px] font-bold tracking-wider text-[#132A1D] backdrop-blur-xs">
+              STAGE {data.stage}
+            </span>
+          </div>
+
+          <p className="absolute bottom-3 left-4 text-xs font-semibold uppercase tracking-wider text-[#E5D3B3]">
             {data.subtitle}
-          </span>
-          <h3 className="text-base font-bold text-gray-900 mt-0.5 mb-2 leading-snug">
+          </p>
+        </div>
+
+        {/* Content */}
+        <div className="flex flex-1 flex-col p-5">
+          <h3 className="text-lg font-bold leading-snug text-[#132A1D]">
             {data.title}
           </h3>
-          <p className="text-xs text-gray-600 leading-relaxed mb-3 line-clamp-3">
+
+          <p className="mt-2 flex-1 text-sm leading-relaxed text-gray-600">
             {data.description}
           </p>
-          <div className="flex flex-wrap gap-1.5 mb-3">
+
+          <div className="mt-4 flex flex-wrap gap-1.5">
             {data.tags.map((tag, i) => (
               <span
                 key={i}
-                className="text-[9px] font-semibold uppercase tracking-wide bg-[#132A1D]/5 text-[#132A1D]/70 px-2 py-0.5 rounded">
+                className="rounded-full bg-[#F3EDE0] px-2.5 py-1 text-[11px] font-medium text-[#132A1D]">
                 {tag}
               </span>
             ))}
           </div>
+
           <Link
             href={data.link}
-            className="inline-flex items-center text-[#132A1D] font-semibold hover:underline group/link text-xs">
-            Learn More{" "}
-            <ArrowRight className="w-3.5 h-3.5 ml-1 transition-transform group-hover/link:translate-x-1" />
+            className="mt-5 inline-flex items-center justify-between border-t border-gray-100 pt-3.5 text-sm font-semibold text-[#132A1D] transition-colors group-hover:text-emerald-800">
+            <span>Explore Track</span>
+            <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#132A1D]/5 transition-colors group-hover:bg-[#132A1D] group-hover:text-white">
+              <ArrowUpRight className="h-4 w-4" />
+            </span>
           </Link>
         </div>
-      </motion.div>
+      </motion.article>
 
+      {/* Growing Stem (Desktop) */}
       <div
-        className={`relative w-1 ${data.stemHeight} rounded-full bg-[#132A1D]/10 overflow-hidden`}>
+        className={`relative hidden w-1 ${data.stemHeight} overflow-hidden bg-[#132A1D]/10 md:block`}>
         <motion.div
           style={{ scaleY: growth, transformOrigin: "bottom" }}
-          className="absolute inset-0 bg-linear-to-t from-[#132A1D] to-white rounded-full"
+          className="absolute inset-0 bg-linear-to-t from-[#132A1D] to-emerald-600"
         />
       </div>
 
-      <div className="relative -mt-4 flex items-center justify-center w-10 h-10 bg-white rounded-full border-4 border-[#F3EDE0] shadow-md z-10">
-        <Icon className="w-4 h-4 text-[#132A1D]" />
+      {/* Seed / Node */}
+      <div className="relative z-10 mt-4 flex h-11 w-11 items-center justify-center rounded-full border-4 border-[#F3EDE0] bg-[#132A1D] text-white shadow-md md:-mt-2">
+        <Icon className="h-4 w-4" />
       </div>
     </div>
   );
@@ -155,50 +170,58 @@ export default function Programs() {
   const containerRef = useRef<HTMLDivElement>(null);
   const { scrollYProgress } = useScroll({
     target: containerRef,
-    offset: ["start end", "end center"],
+    offset: ["start 80%", "center center"],
   });
 
   return (
-    <section className="py-24 md:py-28 overflow-hidden" ref={containerRef}>
-      <div className="text-center max-w-3xl mx-auto px-4 mb-16 md:mb-20">
-        <h2 className="text-3xl md:text-5xl text-[#132A1D] font-bold mt-3 mb-3">
-          Our Academy Programs
-        </h2>
-        <p className="text-gray-600 text-lg font-light">
-          A path tailored for your growth in agribusiness.
-        </p>
-      </div>
+    <section
+      ref={containerRef}
+      className="overflow-hidden bg-[#FAF8F3] py-20 md:py-28">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        {/* Header */}
+        <div className="mx-auto mb-16 max-w-2xl text-center md:mb-20">
+          <h2 className="mt-3 text-3xl font-bold tracking-tight text-[#132A1D] md:text-5xl">
+            Our Academy Programs
+          </h2>
+          <p className="mt-4 text-base text-gray-600 md:text-lg">
+            Whether you are just planting the seed or scaling commercial
+            operations, there is a clear pathway built for your stage.
+          </p>
+        </div>
 
-      <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="absolute left-0 right-0 bottom-0 h-px bg-[#132A1D]/15 hidden md:block" />
+        {/* Staircase Grid */}
+        <div className="relative">
+          {/* Ground Line */}
+          <div className="absolute right-0 bottom-5 left-0 hidden h-0.5 bg-linear-to-r from-transparent via-[#132A1D]/25 to-transparent md:block" />
 
-        <div className="flex md:grid md:grid-cols-4 gap-6 md:gap-4 items-end overflow-x-auto md:overflow-visible snap-x snap-mandatory pb-4 md:pb-0 -mx-4 px-4 md:mx-0 md:px-0">
-          {stages.map((item, index) => (
-            <div key={item.id} className="snap-center">
-              <Stem
+          <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-4 lg:items-end lg:gap-5">
+            {stages.map((item, index) => (
+              <GrowthStageCard
+                key={item.id}
                 data={item}
                 index={index}
                 scrollYProgress={scrollYProgress}
               />
-            </div>
-          ))}
+            ))}
+          </div>
         </div>
 
-        <div className="w-full flex justify-center text-center items-center px-4 sm:px-6 lg:px-8 py-16 md:py-24 bg-white">
-          <div className="relative z-30">
-            <h3 className="text-2xl md:text-3xl font-bold mb-4 text-gray-900">
-              Not sure where you fit in?
-            </h3>
-            <p className="text-gray-600 mb-3 text-lg max-w-2xl mx-auto">
-              Don&apos;t belong to any of the above categories? Register now to
-              explore our library of Self-study courses.
-            </p>
-            <Link
-              href="/register"
-              className="inline-block bg-primary text-white font-bold py-3 px-8 rounded-sm shadow-lg hover:bg-primary/90 hover:-translate-y-1 transition-all duration-300">
-              Get Started Today
-            </Link>
-          </div>
+        {/* Bottom CTA Banner */}
+        <div className="mt-16 rounded-md bg-primary px-6 py-12 text-center text-white shadow-xl sm:px-12 md:mt-24">
+          <h3 className="text-2xl font-bold md:text-3xl">
+            Not sure where you fit in?
+          </h3>
+          <p className="mx-auto mt-3 max-w-xl text-base text-white/80 md:text-lg">
+            Don&apos;t belong to any of the stages above? Register now to
+            explore our self-study agribusiness course library.
+          </p>
+          <Link
+            href="/register"
+            className="mt-7 inline-flex items-center gap-2 rounded-md bg-white
+             px-8 py-3.5 text-sm font-bold text-[#132A1D] transition-all duration-300 hover:-translate-y-0.5 hover:bg-white">
+            Get Started Today
+            <ArrowUpRight className="h-4 w-4" />
+          </Link>
         </div>
       </div>
     </section>

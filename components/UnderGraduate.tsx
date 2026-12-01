@@ -117,7 +117,7 @@ export default function UnderGraduate() {
             <Link
               target="_blank"
               href="https://zfrmz.com/FCYBO98k1fKA9ZxkQ4pU"
-              className="bg-green-600 hover:bg-green-700 text-white px-8 sm:px-10 py-4 sm:py-5 rounded-full text-base sm:text-lg font-semibold shadow-lg transition w-full sm:w-auto">
+              className="bg-green-600 hover:bg-green-700 text-white px-8 sm:px-10 py-4 sm:py-5 rounded-md text-base sm:text-lg font-semibold shadow-lg transition w-full sm:w-auto">
               Apply Now
             </Link>
           </div>

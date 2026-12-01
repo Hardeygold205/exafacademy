@@ -22,7 +22,14 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
-import { Loader2, ArrowRight, Eye, EyeOff } from "lucide-react";
+import {
+  Loader2,
+  ArrowRight,
+  ArrowLeft,
+  Check,
+  Eye,
+  EyeOff,
+} from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
 import { registerUser } from "@/lib/api";
 import type { RegisterUserPayload } from "@/types/register-login";
@@ -31,6 +38,31 @@ import type { RegisterValues, LoginValues } from "@/types/validation";
 import { countries } from "@/types/country";
 
 const options = ["Student", "Extension Agent"];
+
+const labelCls =
+  "text-xs font-semibold text-stone-500 uppercase tracking-wider";
+const inputCls =
+  "h-11 bg-white border-stone-200 focus:border-emerald-500 focus:ring-emerald-500/20 rounded-lg";
+const selectCls =
+  "h-11 data-[size=default]:h-11 w-full bg-white border-stone-200 focus:ring-emerald-500/20 rounded-lg";
+
+const steps = [
+  {
+    title: "Personal",
+    desc: "Tell us who you are.",
+    fields: ["firstName", "lastName", "gender"],
+  },
+  {
+    title: "Account",
+    desc: "Set up your login details.",
+    fields: ["username", "email", "emailConfirm", "password"],
+  },
+  {
+    title: "Profile",
+    desc: "Where do you learn and work?",
+    fields: ["occupation", "school", "country", "city"],
+  },
+] as const;
 
 function AuthLayout() {
   const router = useRouter();
@@ -68,6 +100,17 @@ function AuthLayout() {
 
   const selectedOccupation = registerForm.watch("occupation");
 
+  const [step, setStep] = useState(0);
+
+  const isLastStep = step === steps.length - 1;
+
+  const goNext = async () => {
+    const valid = await registerForm.trigger([...steps[step].fields]);
+    if (valid) setStep((s) => Math.min(s + 1, steps.length - 1));
+  };
+
+  const goBack = () => setStep((s) => Math.max(0, s - 1));
+
   async function onRegisterSubmit(values: RegisterValues) {
     setIsLoading(true);
 
@@ -93,6 +136,14 @@ function AuthLayout() {
             message: displayMessage,
           });
         });
+        const errorSteps = response.warnings
+          .map((w) =>
+            steps.findIndex((s) =>
+              (s.fields as readonly string[]).includes(w.item),
+            ),
+          )
+          .filter((i) => i >= 0);
+        if (errorSteps.length) setStep(Math.min(...errorSteps));
         setIsLoading(false);
         return;
       }
@@ -193,15 +244,13 @@ function AuthLayout() {
           <div className="absolute inset-0 bg-linear-to-b from-transparent via-primary/20 to-primary/50" />
         </div>
 
-        <div className="z-10 max-w-lg absolute right-0 left-0 flex-col mx-auto justify-center h-auto bottom-2 ">
+        {/* <div className="z-10 max-w-lg absolute right-0 left-0 flex-col mx-auto justify-center h-auto bottom-2 ">
           <div className="space-y-6">
-            {/* Headline */}
             <h1 className="text-4xl font-bold text-white leading-tight">
               Grow your knowledge. <br />
               <span className="text-emerald-200">Transform agriculture.</span>
             </h1>
 
-            {/* Subtext */}
             <p className="text-emerald-100/90 text-lg leading-relaxed">
               Join a new generation of farmers, students, and extension agents
               building smarter, more sustainable agricultural systems across
@@ -226,9 +275,8 @@ function AuthLayout() {
               </div>
               <p className="text-emerald-200 text-sm">Learners across Africa</p>
             </div>
-
           </div>
-        </div>
+        </div> */}
       </div>
 
       <div className="w-full lg:w-1/2 flex flex-col justify-center items-center p-6 md:p-12 lg:p-20 overflow-y-auto">
@@ -364,316 +412,410 @@ function AuthLayout() {
             <Form {...registerForm}>
               <form
                 onSubmit={registerForm.handleSubmit(onRegisterSubmit)}
-                className="space-y-4">
-                <div className="grid grid-cols-2 gap-4">
-                  <FormField
-                    control={registerForm.control}
-                    name="firstName"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel className="text-xs font-semibold text-stone-500 uppercase tracking-wider">
-                          First Name
-                        </FormLabel>
-                        <FormControl>
-                          <Input
-                            placeholder="John"
-                            {...field}
-                            className="bg-white border-stone-200 focus:border-emerald-500 focus:ring-emerald-500/20 rounded-lg"
-                          />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                  <FormField
-                    control={registerForm.control}
-                    name="lastName"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel className="text-xs font-semibold text-stone-500 uppercase tracking-wider">
-                          Last Name
-                        </FormLabel>
-                        <FormControl>
-                          <Input
-                            placeholder="Doe"
-                            {...field}
-                            className="bg-white border-stone-200 focus:border-emerald-500 focus:ring-emerald-500/20 rounded-lg"
-                          />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
+                onKeyDown={(e) => {
+                  // Enter should go to the next step, not submit early
+                  if (
+                    e.key === "Enter" &&
+                    !isLastStep &&
+                    (e.target as HTMLElement).tagName !== "BUTTON"
+                  ) {
+                    e.preventDefault();
+                    goNext();
+                  }
+                }}
+                className="space-y-6">
+                {/* Stepper */}
+                <ol className="flex items-center">
+                  {steps.map((s, i) => (
+                    <li
+                      key={s.title}
+                      className={`flex items-center ${
+                        i < steps.length - 1 ? "flex-1" : ""
+                      }`}>
+                      <button
+                        type="button"
+                        disabled={i > step || isLoading}
+                        onClick={() => setStep(i)}
+                        className="flex items-center gap-2 disabled:cursor-default">
+                        <span
+                          className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-sm font-semibold transition-all ${
+                            i < step
+                              ? "bg-primary text-white"
+                              : i === step
+                                ? "bg-primary text-white ring-4 ring-primary/20"
+                                : "bg-stone-200 text-stone-500"
+                          }`}>
+                          {i < step ? <Check className="h-4 w-4" /> : i + 1}
+                        </span>
+                        <span
+                          className={`hidden text-sm font-medium sm:block ${
+                            i <= step ? "text-stone-900" : "text-stone-400"
+                          }`}>
+                          {s.title}
+                        </span>
+                      </button>
+                      {i < steps.length - 1 && (
+                        <div
+                          className={`mx-3 h-0.5 flex-1 rounded transition-colors ${
+                            i < step ? "bg-primary" : "bg-stone-200"
+                          }`}
+                        />
+                      )}
+                    </li>
+                  ))}
+                </ol>
+
+                <div>
+                  <p className="text-xs font-semibold uppercase tracking-wider text-emerald-700">
+                    Step {step + 1} of {steps.length}
+                  </p>
+                  <p className="text-sm text-stone-500">{steps[step].desc}</p>
                 </div>
 
-                <FormField
-                  control={registerForm.control}
-                  name="username"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel className="text-xs font-semibold text-stone-500 uppercase tracking-wider">
-                        Username
-                      </FormLabel>
-                      <FormControl>
-                        <Input
-                          placeholder="farmer_john"
-                          {...field}
-                          className="bg-white border-stone-200 focus:border-emerald-500 focus:ring-emerald-500/20 rounded-lg"
-                        />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-
-                <FormField
-                  control={registerForm.control}
-                  name="gender"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel className="text-xs font-semibold text-stone-500 uppercase tracking-wider">
-                        Gender
-                      </FormLabel>
-                      <FormControl>
-                        <Select
-                          onValueChange={(value) => {
-                            field.onChange(value);
-                          }}
-                          defaultValue={field.value}>
-                          <FormControl>
-                            <SelectTrigger className="bg-white border-stone-200 focus:ring-emerald-500/20 rounded-lg w-full">
-                              <SelectValue placeholder="Select" />
-                            </SelectTrigger>
-                          </FormControl>
-                          <SelectContent className="max-h-60 ">
-                            {["Male", "Female", "Other"].map((c) => (
-                              <SelectItem key={c} value={c}>
-                                {c}
-                              </SelectItem>
-                            ))}
-                          </SelectContent>
-                        </Select>
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-                <FormField
-                  control={registerForm.control}
-                  name="email"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel className="text-xs font-semibold text-stone-500 uppercase tracking-wider">
-                        Email
-                      </FormLabel>
-                      <FormControl>
-                        <Input
-                          type="email"
-                          placeholder="john@farm.com"
-                          {...field}
-                          className="bg-white border-stone-200 focus:border-emerald-500 focus:ring-emerald-500/20 rounded-lg"
-                        />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-
-                <FormField
-                  control={registerForm.control}
-                  name="emailConfirm"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormControl>
-                        <Input
-                          type="email"
-                          placeholder="Confirm email"
-                          {...field}
-                          className="bg-white border-stone-200 focus:border-emerald-500 focus:ring-emerald-500/20 rounded-lg"
-                        />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-
-                <FormField
-                  control={registerForm.control}
-                  name="password"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel className="text-xs font-semibold text-stone-500 uppercase tracking-wider">
-                        Password
-                      </FormLabel>
-                      <FormControl>
-                        <div className="relative">
-                          <Input
-                            type={showPassword ? "text" : "password"}
-                            placeholder="••••••••"
-                            {...field}
-                            className="bg-white border-stone-200 focus:border-emerald-500 focus:ring-emerald-500/20 rounded-lg pr-10"
-                          />
-                          <button
-                            type="button"
-                            onClick={() => setShowPassword(!showPassword)}
-                            className="absolute right-3 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-600 transition-colors">
-                            {showPassword ? (
-                              <EyeOff className="h-5 w-5" />
-                            ) : (
-                              <Eye className="h-5 w-5" />
-                            )}
-                          </button>
-                        </div>
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-
-                <div className="grid grid-cols-2 gap-4">
-                  <FormField
-                    control={registerForm.control}
-                    name="occupation"
-                    render={({ field }) => (
-                      <FormItem className="col-span-1">
-                        <FormLabel className="text-xs font-semibold text-stone-500 uppercase tracking-wider">
-                          Occupation
-                        </FormLabel>
-                        <Select
-                          onValueChange={(value) => {
-                            field.onChange(value);
-                            if (value === "Extension Agent") {
-                              registerForm.setValue("school", "");
-                            }
-                          }}
-                          value={field.value}>
-                          <FormControl>
-                            <SelectTrigger className="bg-white border-stone-200 focus:ring-emerald-500/20 rounded-lg w-full">
-                              <SelectValue placeholder="Select" />
-                            </SelectTrigger>
-                          </FormControl>
-                          <SelectContent className="max-h-60 ">
-                            {options.map((c) => (
-                              <SelectItem key={c} value={c}>
-                                {c}
-                              </SelectItem>
-                            ))}
-                          </SelectContent>
-                        </Select>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                  <FormField
-                    control={registerForm.control}
-                    name="school"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel className="text-xs font-semibold text-stone-500 uppercase tracking-wider">
-                          Institution
-                          {selectedOccupation === "Student" && (
-                            <span className="text-red-500 ml-0.5">*</span>
+                {/* Step content */}
+                <div
+                  key={step}
+                  className="space-y-4 animate-in fade-in slide-in-from-right-4 duration-300">
+                  {step === 0 && (
+                    <>
+                      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                        <FormField
+                          control={registerForm.control}
+                          name="firstName"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel className={labelCls}>
+                                First Name
+                              </FormLabel>
+                              <FormControl>
+                                <Input
+                                  placeholder="John"
+                                  {...field}
+                                  className={inputCls}
+                                />
+                              </FormControl>
+                              <FormMessage />
+                            </FormItem>
                           )}
-                        </FormLabel>
-                        <FormControl>
-                          <Input
-                            placeholder="University of Ibadan"
-                            {...field}
-                            disabled={selectedOccupation !== "Student"}
-                            className="bg-white border-stone-200 focus:border-emerald-500 focus:ring-emerald-500/20 rounded-lg"
-                          />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
+                        />
+                        <FormField
+                          control={registerForm.control}
+                          name="lastName"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel className={labelCls}>
+                                Last Name
+                              </FormLabel>
+                              <FormControl>
+                                <Input
+                                  placeholder="Doe"
+                                  {...field}
+                                  className={inputCls}
+                                />
+                              </FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                      </div>
+
+                      <FormField
+                        control={registerForm.control}
+                        name="gender"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel className={labelCls}>Gender</FormLabel>
+                            <Select
+                              onValueChange={field.onChange}
+                              value={field.value}>
+                              <FormControl>
+                                <SelectTrigger className={selectCls}>
+                                  <SelectValue placeholder="Select" />
+                                </SelectTrigger>
+                              </FormControl>
+                              <SelectContent>
+                                {["Male", "Female", "Other"].map((c) => (
+                                  <SelectItem key={c} value={c}>
+                                    {c}
+                                  </SelectItem>
+                                ))}
+                              </SelectContent>
+                            </Select>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                    </>
+                  )}
+
+                  {step === 1 && (
+                    <>
+                      <FormField
+                        control={registerForm.control}
+                        name="username"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel className={labelCls}>Username</FormLabel>
+                            <FormControl>
+                              <Input
+                                placeholder="farmer_john"
+                                autoComplete="username"
+                                {...field}
+                                className={inputCls}
+                              />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+
+                      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                        <FormField
+                          control={registerForm.control}
+                          name="email"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel className={labelCls}>Email</FormLabel>
+                              <FormControl>
+                                <Input
+                                  type="email"
+                                  placeholder="john@farm.com"
+                                  autoComplete="email"
+                                  {...field}
+                                  className={inputCls}
+                                />
+                              </FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                        <FormField
+                          control={registerForm.control}
+                          name="emailConfirm"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel className={labelCls}>
+                                Confirm Email
+                              </FormLabel>
+                              <FormControl>
+                                <Input
+                                  type="email"
+                                  placeholder="Confirm email"
+                                  {...field}
+                                  className={inputCls}
+                                />
+                              </FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                      </div>
+
+                      <FormField
+                        control={registerForm.control}
+                        name="password"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel className={labelCls}>Password</FormLabel>
+                            <FormControl>
+                              <div className="relative">
+                                <Input
+                                  type={showPassword ? "text" : "password"}
+                                  placeholder="••••••••"
+                                  autoComplete="new-password"
+                                  {...field}
+                                  className={`${inputCls} pr-11`}
+                                />
+                                <button
+                                  type="button"
+                                  onClick={() => setShowPassword(!showPassword)}
+                                  className="absolute right-3 top-1/2 -translate-y-1/2 text-stone-400 transition-colors hover:text-stone-600">
+                                  {showPassword ? (
+                                    <EyeOff className="h-5 w-5" />
+                                  ) : (
+                                    <Eye className="h-5 w-5" />
+                                  )}
+                                </button>
+                              </div>
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                    </>
+                  )}
+
+                  {step === 2 && (
+                    <>
+                      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                        <FormField
+                          control={registerForm.control}
+                          name="occupation"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel className={labelCls}>
+                                Occupation
+                              </FormLabel>
+                              <Select
+                                onValueChange={(value) => {
+                                  field.onChange(value);
+                                  if (value === "Extension Agent") {
+                                    registerForm.setValue("school", "");
+                                  }
+                                }}
+                                value={field.value}>
+                                <FormControl>
+                                  <SelectTrigger className={selectCls}>
+                                    <SelectValue placeholder="Select" />
+                                  </SelectTrigger>
+                                </FormControl>
+                                <SelectContent>
+                                  {options.map((c) => (
+                                    <SelectItem key={c} value={c}>
+                                      {c}
+                                    </SelectItem>
+                                  ))}
+                                </SelectContent>
+                              </Select>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                        <FormField
+                          control={registerForm.control}
+                          name="school"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel className={labelCls}>
+                                Institution
+                                {selectedOccupation === "Student" && (
+                                  <span className="ml-0.5 text-red-500">*</span>
+                                )}
+                              </FormLabel>
+                              <FormControl>
+                                <Input
+                                  placeholder="University of Ibadan"
+                                  {...field}
+                                  disabled={selectedOccupation !== "Student"}
+                                  className={`${inputCls} disabled:cursor-not-allowed disabled:opacity-50`}
+                                />
+                              </FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                      </div>
+
+                      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                        <FormField
+                          control={registerForm.control}
+                          name="country"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel className={labelCls}>
+                                Country
+                              </FormLabel>
+                              <Select
+                                onValueChange={field.onChange}
+                                value={field.value}>
+                                <FormControl>
+                                  <SelectTrigger className={selectCls}>
+                                    <SelectValue placeholder="Select" />
+                                  </SelectTrigger>
+                                </FormControl>
+                                <SelectContent className="max-h-60">
+                                  {countries.map((c) => (
+                                    <SelectItem key={c} value={c}>
+                                      {c}
+                                    </SelectItem>
+                                  ))}
+                                </SelectContent>
+                              </Select>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                        <FormField
+                          control={registerForm.control}
+                          name="city"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel className={labelCls}>
+                                City
+                                {selectedCountry && (
+                                  <span className="ml-0.5 text-red-500">*</span>
+                                )}
+                              </FormLabel>
+                              <FormControl>
+                                <Input
+                                  placeholder="Kano"
+                                  {...field}
+                                  disabled={!selectedCountry}
+                                  className={`${inputCls} disabled:cursor-not-allowed disabled:opacity-50`}
+                                />
+                              </FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                      </div>
+                    </>
+                  )}
                 </div>
 
-                <div className="grid grid-cols-2 gap-4">
-                  <FormField
-                    control={registerForm.control}
-                    name="country"
-                    render={({ field }) => (
-                      <FormItem className="col-span-1">
-                        <FormLabel className="text-xs font-semibold text-stone-500 uppercase tracking-wider">
-                          Country
-                        </FormLabel>
-                        <Select
-                          onValueChange={field.onChange}
-                          value={field.value}>
-                          <FormControl>
-                            <SelectTrigger className="bg-white border-stone-200 focus:ring-emerald-500/20 rounded-lg w-full">
-                              <SelectValue placeholder="Select" />
-                            </SelectTrigger>
-                          </FormControl>
-                          <SelectContent className="max-h-60">
-                            {countries.map((c) => (
-                              <SelectItem key={c} value={c}>
-                                {c}
-                              </SelectItem>
-                            ))}
-                          </SelectContent>
-                        </Select>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                  <FormField
-                    control={registerForm.control}
-                    name="city"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel className="text-xs font-semibold text-stone-500 uppercase tracking-wider">
-                          City
-                          {selectedCountry && (
-                            <span className="text-red-500 ml-0.5">*</span>
-                          )}
-                        </FormLabel>
-                        <FormControl>
-                          <Input
-                            placeholder="Kano"
-                            {...field}
-                            disabled={!selectedCountry}
-                            className="bg-white border-stone-200 focus:border-emerald-500 focus:ring-emerald-500/20 rounded-lg disabled:opacity-50 disabled:cursor-not-allowed"
-                          />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                </div>
-                <div className="pt-4 flex gap-3">
-                  <Button
-                    type="button"
-                    variant="outline"
-                    onClick={() => registerForm.reset()}
-                    disabled={isLoading}
-                    className="flex-1 border-stone-300 text-stone-600 hover:bg-stone-50 hover:text-stone-900 rounded-xl h-12">
-                    Reset
-                  </Button>
-                  <Button
-                    type="submit"
-                    disabled={isLoading}
-                    className="flex-1 h-12 bg-primary hover:bg-emerald-800 text-white rounded-xl font-semibold shadow-lg shadow-emerald-700/20 flex items-center justify-center gap-2 group disabled:opacity-50 disabled:cursor-not-allowed">
-                    {isLoading ? (
-                      <>
-                        <Loader2 className="w-4 h-4 animate-spin" />
-                        <span>Creating...</span>
-                      </>
-                    ) : (
-                      <>
-                        Create Account{" "}
-                        <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-                      </>
-                    )}
-                  </Button>
+                {registerForm.formState.errors.root && (
+                  <div className="rounded-lg border border-red-200 bg-red-50 p-3">
+                    <p className="text-sm text-red-600">
+                      {registerForm.formState.errors.root.message}
+                    </p>
+                  </div>
+                )}
+
+                {/* Navigation */}
+                <div className="flex gap-3 pt-2">
+                  {step > 0 && (
+                    <Button
+                      key="back"
+                      type="button"
+                      variant="outline"
+                      onClick={goBack}
+                      disabled={isLoading}
+                      className="h-12 rounded-xl border-stone-300 px-5 text-stone-600 hover:bg-stone-50 hover:text-stone-900">
+                      <ArrowLeft className="h-4 w-4" />
+                      Back
+                    </Button>
+                  )}
+
+                  {isLastStep ? (
+                    <Button
+                      key="submit"
+                      type="submit"
+                      disabled={isLoading}
+                      className="group flex h-12 flex-1 items-center justify-center gap-2 rounded-xl bg-primary font-semibold text-white shadow-lg shadow-emerald-700/20 hover:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-50">
+                      {isLoading ? (
+                        <>
+                          <Loader2 className="h-4 w-4 animate-spin" />
+                          <span>Creating...</span>
+                        </>
+                      ) : (
+                        <>
+                          Create Account
+                          <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+                        </>
+                      )}
+                    </Button>
+                  ) : (
+                    <Button
+                      key="next"
+                      type="button"
+                      onClick={goNext}
+                      className="group flex h-12 flex-1 items-center justify-center gap-2 rounded-xl bg-primary font-semibold text-white shadow-sm hover:bg-emerald-800">
+                      Continue
+                      <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+                    </Button>
+                  )}
                 </div>
               </form>
-              {registerForm.formState.errors.root && (
-                <p className="text-red-500 text-sm mb-4 font-medium">
-                  {registerForm.formState.errors.root.message}
-                </p>
-              )}
             </Form>
           )}
 
@@ -681,13 +823,13 @@ function AuthLayout() {
             <p className="text-stone-500 text-sm">
               By clicking submit, you agree to our{" "}
               <Link
-                href="#"
+                href="/terms-of-service"
                 className="underline decoration-stone-300 hover:text-emerald-700">
                 Terms of Use
               </Link>{" "}
               and{" "}
               <Link
-                href="#"
+                href="/privacy-policy"
                 className="underline decoration-stone-300 hover:text-emerald-700">
                 Privacy Policy
               </Link>

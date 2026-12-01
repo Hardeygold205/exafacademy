@@ -119,7 +119,7 @@ export default function RecentGraduate() {
           <div className="text-center mt-12">
             <button
               onClick={() => router.push("/register")}
-              className="bg-green-600 hover:bg-green-700 text-white px-10 py-5 rounded-full text-lg font-semibold shadow-lg transition">
+              className="bg-green-600 hover:bg-green-700 text-white px-10 py-5 rounded-md text-lg font-semibold shadow-lg transition">
               Apply Now
             </button>
           </div>

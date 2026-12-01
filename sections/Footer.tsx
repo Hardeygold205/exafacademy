@@ -11,7 +11,10 @@ export default function Footer() {
   const pathname = usePathname();
 
   const isAuthPage =
-    pathname.startsWith("/login") || pathname.startsWith("/register");
+    pathname.startsWith("/login") ||
+    pathname.startsWith("/register") ||
+    pathname.startsWith("/verify-email") ||
+    pathname.startsWith("/pending-confirm");
 
   return (
     <footer
@@ -59,9 +62,9 @@ export default function Footer() {
                         : item === "Our Team"
                           ? "/our-team"
                           : item === "Terms of Use"
-                            ? "https://extensionafrica.com/terms-of-use"
+                            ? "/terms-of-service"
                             : item === "Privacy Policy"
-                              ? "https://extensionafrica.com/privacy-policy"
+                              ? "/privacy-policy"
                               : "/about-us"
                     }>
                     {item}

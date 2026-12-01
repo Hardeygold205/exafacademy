@@ -61,7 +61,7 @@ export default function TextReveal({
   as: Tag = "span",
   trigger = "view",
 }: TextRevealProps) {
-  const lines = text.split("\n");
+  const lines = text.split("\n").map((l) => l.replace(/\s+/g, " ").trim());
   const MotionTag = motion[Tag];
 
   const triggerProps =
@@ -111,7 +111,9 @@ export default function TextReveal({
                         )}
                       </span>
 
-                      {wordIndex < words.length - 1 && "\u00A0"}
+                      {wordIndex < words.length - 1 && (
+                        <span className={colorClass}> </span>
+                      )}
                     </span>
                   ))}
                 </span>

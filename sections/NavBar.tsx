@@ -117,7 +117,7 @@ export default function NavBar() {
         }}
         transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
         className="flex h-full w-full flex-col overflow-hidden justify-start">
-        <div className="flex max-w-7xl mx-auto shrink-0 items-center justify-between px-4 md:px-6 w-full pt-2.5 pb-3">
+        <div className="flex container-page shrink-0 items-center justify-between px-4 md:px-6 w-full pt-2.5 pb-3">
           <Link href="/" className="relative z-10 block w-40">
             <AnimatePresence mode="wait" initial={false}>
               <motion.div

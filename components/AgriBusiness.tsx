@@ -128,7 +128,7 @@ export default function AgriBusiness() {
           <div className="text-center mt-8 sm:mt-12">
             <button
               onClick={() => router.push("/register")}
-              className="bg-green-600 hover:bg-green-700 text-white px-8 sm:px-10 py-4 sm:py-5 rounded-full text-base sm:text-lg font-semibold shadow-lg transition w-full sm:w-auto">
+              className="bg-green-600 hover:bg-green-700 text-white px-8 sm:px-10 py-4 sm:py-5 rounded-md text-base sm:text-lg font-semibold shadow-lg transition w-full sm:w-auto">
               Apply Now
             </button>
           </div>
