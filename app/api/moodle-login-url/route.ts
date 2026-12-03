@@ -9,7 +9,7 @@ export async function POST(request: Request) {
     }
 
     const baseUrl = process.env.NEXT_PUBLIC_LOGIN_BASE_URL;
-    const wsToken = process.env.MOODLE_WS_TOKEN_AUTH_USERKEY;
+    const wsToken = process.env.WS_TOKEN_AUTH_USERKEY;
 
     if (!baseUrl || !wsToken) {
       return NextResponse.json(

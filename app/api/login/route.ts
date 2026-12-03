@@ -8,7 +8,7 @@ export async function POST(request: Request) {
     const rawBaseUrl = process.env.NEXT_PUBLIC_LOGIN_BASE_URL || "";
     const baseUrl = rawBaseUrl.replace(/\/$/, "");
 
-    const adminToken = process.env.MOODLE_WS_TOKEN;
+    const adminToken = process.env.WS_TOKEN;
     const service =
       process.env.NEXT_PUBLIC_MOODLE_SERVICE || "moodle_mobile_app";
 
